@@ -17,3 +17,15 @@ def home():
 @app.get("/products")
 def home():
     return products
+
+@app.get("/products/{id}")
+def findbyid(id:int):
+    for item in products:
+        if item.id==id:
+            return item
+    return "Product not found"
+
+
+@app.post("/addProduct")
+def appProduct(product:Product):
+    products.append(product)
