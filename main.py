@@ -10,10 +10,10 @@ app=FastAPI()
 database_models.Base.metadata.create_all(bind=engine)
 
 # pydantic format
-products=[
-    Product(id=1,name="laptop",price=70000.00,stock=50),
-    Product(id=2,name="mobile",price=30000.00,stock=100),
-    Product(id=3,name="ps5",price=55000.00,stock=10)]
+# products=[
+#     Product(id=1,name="laptop",price=70000.00,stock=50),
+#     Product(id=2,name="mobile",price=30000.00,stock=100),
+#     Product(id=3,name="ps5",price=55000.00,stock=10)]
 
 
 def get_db():
@@ -42,7 +42,7 @@ def home():
     return "This is Home Page"
 
 @app.get("/products")
-def home(db:Session=Depends(get_db)):
+def allproducts(db:Session=Depends(get_db)):
     products=db.query(database_models.Product).all()
     return products
 
@@ -55,26 +55,32 @@ def findbyid(id:int,db:Session=Depends(get_db)):
 
 
 @app.post("/addProduct")
-def appProduct(product:Product):
-    products.append(product)
+def appProduct(product:Product,db:Session=Depends(get_db)):
+    db.add(database_models.Product(**product.model_dump()))
+    db.commit()
     return {
         "message": "Product added successfully",
         "product": product
     }
 
 @app.put("/update")
-def appProduct(id:int,product:Product):
-    for i in range(len(products)):
-        if products[i].id==id:
-            products[i]=product
+def appProduct(id:int,product:Product,db:Session=Depends(get_db)):
+    dbitem=db.query(database_models.Product).filter(database_models.Product.id==id).first()
+    if dbitem:
+            dbitem.name=product.name
+            dbitem.price=product.price
+            db.commit()
             return "updated successfully"
     return "not found item to update"
 
 @app.delete("/delete")
-def appProduct(id:int):
-    for i in range(len(products)):
-        if products[i].id==id:
-            del products[i]
+def appProduct(id:int,db:Session=Depends(get_db)):
+    # using first to delete one row if want to delete multirow 
+    # have to iterate over list of product returned from .all() query
+    product=db.query(database_models.Product).filter(database_models.Product.id==id).first()
+    if product:
+            db.delete(product)
+            db.commit()
             return "deleted successfully"
     return "not found item to dekete"
 
