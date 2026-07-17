@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 from models import Product
+from database import session,engine
+import database_models
 # object of class FastAPI
 app=FastAPI()
+
+# create table using models created using Base class
+database_models.Base.metadata.create_all(bind=engine)
 
 # pydantic format
 products=[
@@ -16,6 +21,7 @@ def home():
 
 @app.get("/products")
 def home():
+    db=session()
     return products
 
 @app.get("/products/{id}")
@@ -29,3 +35,24 @@ def findbyid(id:int):
 @app.post("/addProduct")
 def appProduct(product:Product):
     products.append(product)
+    return {
+        "message": "Product added successfully",
+        "product": product
+    }
+
+@app.put("/update")
+def appProduct(id:int,product:Product):
+    for i in range(len(products)):
+        if products[i].id==id:
+            products[i]=product
+            return "updated successfully"
+    return "not found item to update"
+
+@app.delete("/delete")
+def appProduct(id:int):
+    for i in range(len(products)):
+        if products[i].id==id:
+            del products[i]
+            return "deleted successfully"
+    return "not found item to dekete"
+
