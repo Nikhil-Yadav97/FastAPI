@@ -10,7 +10,7 @@ ALGORITHM = "HS256"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
-# Keyed directly by username so users.get(form_data.username) works
+
 users = {
     "nikhil": {"id": "1", "username": "nikhil", "role": "student"},
     "yadav": {"id": "2", "username": "yadav", "role": "teacher"},
@@ -49,7 +49,7 @@ def require_teacher(user=Depends(get_current_user)):
 
 @app.post("/login")
 def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    user = users.get(form_data.username)  # Now users.get("yadav") successfully finds the user!
+    user = users.get(form_data.username)  
     if not user:
         raise HTTPException(status_code=400, detail="Incorrect username or password")
     
